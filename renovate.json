@@ -3,6 +3,14 @@
   "extends": [
     "local>victron-venus/venus-os-ci-toolkit:renovate-fleet"
   ],
+  "packageRules": [
+    {
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": ["python"],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
+    }
+  ],
   "enabledManagers": [
     "github-actions",
     "custom.regex",
