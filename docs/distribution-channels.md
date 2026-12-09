@@ -1,18 +1,18 @@
 # Distribution channels
 
-As of 12 October 2026, GitHub stable `v0.1.4` and
-[PyPI `0.1.4`](https://pypi.org/project/solar-forecast-langgraph/0.1.4/) are aligned.
-[Publication run 38299579517](https://github.com/4alvit/solar-forecast-langgraph/actions/runs/38299579517)
+As of 3 November 2026, GitHub stable `v0.1.11` and
+[PyPI `0.1.11`](https://pypi.org/project/solar-forecast-langgraph/0.1.11/) are aligned.
+[Publication run 41649277514](https://github.com/4alvit/solar-forecast-langgraph/actions/runs/41649277514)
 uploaded the existing wheel and sdist after validating the original
-`v0.1.4-rc.1` evidence at source commit
-`fee15148e0d6fcf7a4b4dbd1ece6a2ff895bc990`; it did not rebuild either package.
-Both files were then downloaded from PyPI and checked against the verified
-GitHub release bytes and [PyPI metadata](https://pypi.org/pypi/solar-forecast-langgraph/0.1.4/json):
+`v0.1.11-rc.1` evidence at source commit
+`c12003085c9ad10e4d5b637ebe72e2826c7b833d`; it did not rebuild either package.
+Both files were downloaded from PyPI and checked against the verified
+GitHub release bytes and [PyPI metadata](https://pypi.org/pypi/solar-forecast-langgraph/0.1.11/json):
 
-- `solar_forecast_langgraph-0.1.4-py3-none-any.whl`: 29,424 bytes,
-  SHA256 `d6ece9d36cd3a78535cc73b9eb142e742f823c4264df20984323382a42cd4ca9`.
-- `solar_forecast_langgraph-0.1.4.tar.gz`: 50,702 bytes,
-  SHA256 `65445689f693a03649404166fd7b119d96d24cf2acb7782a55836ac4872fa814`.
+- `solar_forecast_langgraph-0.1.11-py3-none-any.whl`: 37,116 bytes,
+  SHA256 `ee54972d72ea5e37d3d3715e925ebd13267302d237f2857927f7642d820882ec`.
+- `solar_forecast_langgraph-0.1.11.tar.gz`: 71,598 bytes,
+  SHA256 `2f37395ed7b101a1ddfc53f7482debfbb10beff1a3b7502858d817d5e7a7dd94`.
 
 GitHub also contains the source archive and multi-architecture OCI artifact.
 PyPI and GHCR retain separate publication steps; a GitHub tag alone does not
@@ -21,7 +21,7 @@ prove that either registry contains the same version.
 ## Install the current stable package
 
 ```bash
-python -m pip install solar-forecast-langgraph==0.1.4
+python -m pip install solar-forecast-langgraph==0.1.11
 ```
 
 The [README](../README.md#installation) also provides the identical GitHub wheel
@@ -29,12 +29,26 @@ as a direct-install alternative. The GitHub release carries `SHA256SUMS` and
 `release-manifest.json`. Use an explicit stable version when a deployment
 requires the reviewed release bytes.
 
+## Verified container
+
+The same stable release's OCI archive is published as
+`ghcr.io/4alvit/solar-forecast-langgraph:0.1.11` for Linux AMD64 and ARM64.
+Publication preserved the approved manifest digests and did not rebuild images
+or change the floating `latest` tag. Pin the manifest index for installation:
+
+```bash
+docker pull ghcr.io/4alvit/solar-forecast-langgraph@sha256:2b1767319881bc10c5bf861851a0e8f9dc0bd9fa360f43d426469d128a847e6c
+```
+
+This records distribution availability; it does not assert deployment or field
+forecast accuracy.
+
 ## Complete a package promotion
 
 From a reviewed checkout, first run the read-only verifier:
 
 ```bash
-python3 scripts/publish_verified.py pypi --tag v0.1.4
+python3 scripts/publish_verified.py pypi --tag v0.1.11
 ```
 
 It requires a published stable release, checks the original RC's source policy,
@@ -45,7 +59,7 @@ qualified release. Do not rebuild an existing version or bypass verification.
 The existing PyPI Trusted Publisher is bound to this repository's `ci.yml`.
 For a future promotion, choose an existing stable GitHub release whose version
 is not yet published on PyPI. Set `STABLE_TAG` to that exact `vX.Y.Z` tag; do not
-republish `v0.1.4`. From the protected `main` branch, a maintainer can publish the
+republish `v0.1.11`. From the protected `main` branch, a maintainer can publish the
 verified release without a long-lived PyPI token:
 
 ```bash
@@ -71,10 +85,11 @@ manifest before recommending the new pinned install command.
 The local `--execute` option remains available to operators with separately
 configured credentials, but the workflow uses the existing OIDC trust.
 
-GHCR uses the same separate boundary:
+For a future unpublished container version, GHCR uses the same separate boundary:
 
 ```bash
-python3 scripts/publish_verified.py containers --tag v0.1.4
+: "${STABLE_TAG:?Set STABLE_TAG to an unpublished stable container version}"
+python3 scripts/publish_verified.py containers --tag "$STABLE_TAG"
 ```
 
 `--execute` is an explicit publication operation. `--latest` additionally moves
