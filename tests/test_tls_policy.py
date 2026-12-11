@@ -181,14 +181,25 @@ def peer(
         context.load_verify_locations(chain[2])
         context.verify_mode = ssl.CERT_REQUIRED
     result: dict[str, Any] = {"application_bytes": b""}
+    stop = threading.Event()
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen(1)
-        listener.settimeout(5)
+        # Poll instead of a fixed accept deadline: a caller that connects after a
+        # slow setup still completes the TCP handshake into the backlog, so a peer
+        # that stopped listening would leave it waiting for a ServerHello forever.
+        listener.settimeout(0.2)
 
         def worker() -> None:
             try:
-                raw, _ = listener.accept()
+                while True:
+                    try:
+                        raw, _ = listener.accept()
+                        break
+                    except TimeoutError:
+                        if stop.is_set():
+                            result["unexpected_error"] = "No client connected"
+                            return
                 with raw:
                     raw.settimeout(5)
                     with context.wrap_socket(raw, server_side=True) as connection:
@@ -248,6 +259,7 @@ def peer(
         try:
             yield listener.getsockname()[1], result
         finally:
+            stop.set()
             thread.join(6)
             assert not thread.is_alive()
             assert "unexpected_error" not in result, result

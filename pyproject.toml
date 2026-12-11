@@ -98,3 +98,6 @@ exclude_lines = [
 
 [tool.mypy]
 plugins = ["pydantic.mypy"]
+# setuptools writes build/lib into the checkout while uv sync builds the
+# project, so the copied package would be reported as a duplicate module.
+exclude = '(^|/)(build|dist)/'
