@@ -105,5 +105,8 @@
       "codeql.yml",
       "release-security.yml"
     ]
+  },
+  "release_concurrency": {
+    "queue": "single"
   }
 }
