@@ -1934,7 +1934,7 @@ wheels = [
 
 [[package]]
 name = "solar-forecast-langgraph"
-version = "0.1.13"
+version = "0.0.0+state"
 source = { editable = "." }
 dependencies = [
     { name = "aiofiles" },
