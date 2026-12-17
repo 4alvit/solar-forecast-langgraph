@@ -19,8 +19,8 @@ import package_release as package
 import release_version_adapter as adapter
 import stage_release_assets as staging
 import version_plan as versions
-import version_state
 import version_receipt as receipts
+import version_state
 
 
 class ProjectVersioningTest(unittest.TestCase):
@@ -77,7 +77,6 @@ class ProjectVersioningTest(unittest.TestCase):
             [
                 sys.executable,
                 str(self.root / "scripts/apply_release_plan.py"),
-                
                 "--root",
                 str(self.root),
                 "--plan",
