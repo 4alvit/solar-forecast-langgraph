@@ -19,7 +19,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Atmospheric Science",
 ]
 dependencies = [
-    "cryptography==50.0.2; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "cryptography==51.0.1; sys_platform != 'darwin' or platform_machine != 'x86_64'",
     "langgraph>=0.2.0",
     "websockets>=17.4",
     "langchain-core>=0.3.0",
