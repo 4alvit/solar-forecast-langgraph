@@ -44,7 +44,6 @@ config.local.py
 data/
 *.parquet
 *.csv
-C*.md
 !CONTRIBUTING.md
 site_config.py
 
