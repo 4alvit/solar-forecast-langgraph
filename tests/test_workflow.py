@@ -261,10 +261,19 @@ async def test_inverter_control_hook_node_disabled():
         mock_hook = InverterControlHook(enabled=False)
         mock_hook_class.return_value = mock_hook
 
-        result = await inverter_control_hook_node(state)
+        with (
+            patch("solar_forecast.workflow._trigger_pre_charge") as mock_precharge,
+            patch(
+                "solar_forecast.workflow._post_daily_forecast", new_callable=AsyncMock
+            ) as mock_post,
+        ):
+            result = await inverter_control_hook_node(state)
 
     assert "inverter_control_hook" in result.completed_steps
     assert len(result.warnings) == 0  # No warning when disabled
+    # The daily summary is telemetry, not control: a disabled hook still publishes.
+    assert mock_post.call_count == 1
+    mock_precharge.assert_not_called()
 
 
 def _forecast_for_day(energy_wh: float, day: datetime) -> GenerationForecast:
