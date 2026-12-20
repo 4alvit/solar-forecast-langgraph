@@ -261,7 +261,7 @@ automatic charging. This workflow does not provide that end-to-end guarantee.
 
 Environment variables:
 ```bash
-INVERTER_CONTROL_ENABLED=true          # Enable the hook
+INVERTER_CONTROL_ENABLED=true          # Enable pre-charge requests (the summary publishes either way)
 MQTT_BROKER=localhost                # Cerbo GX MQTT broker host
 MQTT_PORT=1883                       # MQTT port
 SITE_ID=default                      # Site identifier used in topic paths
