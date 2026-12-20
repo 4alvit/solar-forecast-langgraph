@@ -5,7 +5,9 @@ localhost; set `SITE_ID` to the GX `PORTAL_ID`. MQTT_PORT defaults to 1883.
 Optional MQTT_USERNAME/MQTT_PASSWORD are passed to the broker. The transport
 must be on the site's trusted network (or a protected tunnel).
 
-Forecast summaries use QoS1 and retain on `solar_forecast/<SITE_ID>/forecast_json`.
+Forecast summaries use QoS1 and retain on `solar_forecast/<SITE_ID>/forecast_json`,
+on every run: `INVERTER_CONTROL_ENABLED` gates pre-charge requests only, so a site
+that has control disabled still publishes its daily summary.
 Missing calendar days remain absent, not zero. PUBACK confirms broker receipt;
 controller state must be inspected separately to confirm ingestion.
 

@@ -308,11 +308,11 @@ async def inverter_control_hook_node(state: WorkflowState) -> WorkflowState:
         return state
 
     hook = InverterControlHook()
-    if not hook.enabled:
-        state.completed_steps.append("inverter_control_hook")
-        return state
 
-    # Publish today/tomorrow kWh summary every run for dashboard display
+    # Publish today/tomorrow kWh summary every run for dashboard display. The
+    # summary is telemetry, not control, so it does not sit behind `enabled`:
+    # gating it there left a hook-disabled site (INVERTER_CONTROL_ENABLED unset)
+    # publishing nothing at all, while its consumers kept a dead retained topic.
     panel = (
         state.site_config.panel_by_id(state.panel_id)
         if state.panel_id
@@ -331,17 +331,18 @@ async def inverter_control_hook_node(state: WorkflowState) -> WorkflowState:
     now_local = datetime.now(UTC).astimezone(local_tz)
     after_midnight_gate = now_local.hour > 0 or now_local.minute >= 1
 
+    await _post_daily_forecast(hook, state.final_forecast, panel.timezone)
+
     daily = _daily_kwh_by_date(state.final_forecast.points, panel.timezone)
     today_key = now_local.strftime("%Y-%m-%d")
     if today_key not in daily:
         state.warnings.append("Pre-charge suppressed: today's forecast is unavailable")
-        await _post_daily_forecast(hook, state.final_forecast, panel.timezone)
         state.completed_steps.append("inverter_control_hook")
         return state
     today_kwh = daily[today_key]
     today_wh = today_kwh * 1000.0
 
-    if after_midnight_gate and today_wh < hook.pre_charge_threshold_wh:
+    if hook.enabled and after_midnight_gate and today_wh < hook.pre_charge_threshold_wh:
         if (
             hook.tou_start_hour is not None
             and hook.tou_end_hour is not None
@@ -358,8 +359,6 @@ async def inverter_control_hook_node(state: WorkflowState) -> WorkflowState:
             outcome = await _trigger_pre_charge(hook, today_wh, today_key)
             if isinstance(outcome, dict):
                 state.warnings.append(f"Pre-charge delivery: {outcome.get('status', 'unknown')}")
-
-    await _post_daily_forecast(hook, state.final_forecast, panel.timezone)
 
     state.completed_steps.append("inverter_control_hook")
     return state
